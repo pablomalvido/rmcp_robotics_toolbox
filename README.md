@@ -76,7 +76,58 @@ echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/packa
 sudo apt update
 sudo apt install -y code
 ```
-Then, download 'Docker' and 'Dev Containers' extensions in Visual Studio Code.
+
+Finally, install the **Docker** and **Dev Containers** extensions in Visual Studio Code.
+
+## Configure Docker in macOS
+
+This setup uses [OrbStack](https://orbstack.dev/), a lightweight alternative to Docker Desktop, and [XQuartz](https://www.xquartz.org/) to display graphical applications running inside the Docker container.
+
+The instructions apply to both Intel and Apple Silicon (M-series) Macs.
+
+### 1. Install OrbStack
+
+Download and install [OrbStack](https://orbstack.dev/download).
+
+Alternatively, if you have Homebrew installed, run:
+
+```bash
+brew install --cask orbstack
+```
+
+Open OrbStack and complete the initial setup. Make sure Docker is enabled and running.
+
+OrbStack provides a Docker-compatible environment, so no additional Docker installation is necessary.
+
+### 2. Install XQuartz
+
+Download and install [XQuartz](https://www.xquartz.org/).
+
+XQuartz provides the X11 server required to display graphical applications running inside the container.
+
+After installation:
+
+1. Log out of macOS and log back in (or restart your computer) to ensure XQuartz is properly registered.
+2. Open XQuartz.
+3. Go to **XQuartz → Settings → Security**.
+4. Enable **Allow connections from network clients**.
+5. Completely quit and restart XQuartz for the changes to take effect.
+
+### 3. Install Visual Studio Code
+
+Download and install [Visual Studio Code](https://code.visualstudio.com/download).
+
+Alternatively, if you have Homebrew installed:
+
+```bash
+brew install --cask visual-studio-code
+```
+
+Open Visual Studio Code and install the following extensions:
+
+- **Docker**
+- **Dev Containers**
+
 
 ## Setup in Windows
 **1. Clone the Repository**
@@ -137,6 +188,10 @@ Uncomment these lines:
 "mounts": [
     "source=/tmp/.X11-unix,target=/tmp/.X1-unix,type=bind"
 ],
+
+"runArgs": [
+    "--network=host"
+],
 ```
 
 **4. Select *Dev Containers: Reopen in Container* command from the Command Palette (F1)**
@@ -151,7 +206,53 @@ Run this command on your host:
 sudo xhost +local:docker
 ```
 
-## Test (Windows and Ubuntu)
+## Setup in macOS
+
+### 1. Clone the repository
+
+Open the macOS Terminal and clone the repository:
+
+```bash
+git clone https://github.com/pablomalvido/rmcp_robotics_toolbox.git
+```
+
+### 2. Open Visual Studio Code
+
+Open the `rmcp_robotics_toolbox` folder in Visual Studio Code.
+
+Make sure OrbStack is running before proceeding.
+
+**Important:** Leave `.devcontainer/devcontainer.json` unmodified. Keep the existing Windows-style display configuration:
+
+```json
+"containerEnv": {
+    "DISPLAY": "host.docker.internal:0.0",
+    "LIBGL_ALWAYS_INDIRECT": "1"
+},
+```
+
+OrbStack uses `host.docker.internal` to allow containers to connect to services running on the Mac. XQuartz uses this connection to display graphical applications.
+
+### 3. Enable X11 connections and reopen the container
+
+Before starting the development container:
+
+1. Open XQuartz.
+2. Open the macOS Terminal and run:
+
+```bash
+xhost + 127.0.0.1
+```
+
+3. Make sure OrbStack is running.
+4. Open the Command Palette in Visual Studio Code (`Cmd + Shift + P`).
+5. Select **Dev Containers: Reopen in Container**.
+
+The container will be built automatically if required.
+
+**Note:** The X11 permission command may need to be executed again whenever XQuartz is restarted.
+
+## Test (Windows, Linux and macOS)
 
 After installation and setup, you can test if it works. The terminal must be open in the Docker container, meaning inside the Visual Studio window. Then, you can execute the following line:
 
